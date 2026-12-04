@@ -124,7 +124,7 @@ export function DropLocationModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-3 sm:p-6"
+      className="fixed inset-0 z-120 flex items-center justify-center bg-black/50 p-3 sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -295,7 +295,7 @@ export function DropLocationModal({
                             {location.name}
                           </span>
 
-                          <span className="mt-1 block break-words text-sm text-(--admin-muted)">
+                          <span className="mt-1 block wrap-break-word text-sm text-(--admin-muted)">
                             {location.address}
                           </span>
 

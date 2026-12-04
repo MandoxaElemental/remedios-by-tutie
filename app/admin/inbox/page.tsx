@@ -12,7 +12,7 @@ export default function InboxPage() {
       </div>
 
       {/* Placeholder */}
-      <div className="flex min-h-[420px] flex-col items-center justify-center rounded-xl border border-(--admin-border) bg-(--admin-surface) px-6 py-12 text-center">
+      <div className="flex min-h-105 flex-col items-center justify-center rounded-xl border border-(--admin-border) bg-(--admin-surface) px-6 py-12 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E6F0F5]">
           <MessagesSquare size={30} className="text-[#095E8E]" />
         </div>

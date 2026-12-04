@@ -37,7 +37,7 @@ const createGroup = (): OptionGroup => ({
   is_required: false,
   min_selections: 0,
   max_selections: 1,
-  options: [createOption(,
+  options: [createOption()],
 });
 
 export default function OptionGroupEditor({ groups, onChange }: Props) {
@@ -52,7 +52,7 @@ export default function OptionGroupEditor({ groups, onChange }: Props) {
   }
 
   function addGroup() {
-    onChange([...groups, createGroup();
+    onChange([...groups, createGroup()]);
     setExpandedGroups((current) => [...current, groups.length]);
   }
 
@@ -66,9 +66,10 @@ export default function OptionGroupEditor({ groups, onChange }: Props) {
   function addOption(groupIndex: number) {
     const updated = groups.map((group, i) =>
       i === groupIndex
-        ? { ...group, options: [...group.options, createOption( }
+        ? { ...group, options: [...group.options, createOption()] }
         : group,
     );
+
     onChange(updated);
   }
 

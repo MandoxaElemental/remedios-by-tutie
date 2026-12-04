@@ -242,7 +242,7 @@ export default function OrdersBoard({ initialOrders }: OrdersBoardProps) {
           ))}
         </div>
       ) : (
-        <div className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-dashed border-(--admin-border) bg-(--admin-surface) px-6 text-center">
+        <div className="flex min-h-70 flex-col items-center justify-center rounded-2xl border border-dashed border-(--admin-border) bg-(--admin-surface) px-6 text-center">
           <div className="mb-4 rounded-full bg-(--admin-hover) p-4">
             {activeView === "open" ? (
               <ClipboardList size={28} className="text-(--admin-muted)" />
