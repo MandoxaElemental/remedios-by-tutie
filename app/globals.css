@@ -1,8 +1,47 @@
 @import "tailwindcss";
 
+/* ==========================================
+   REMEDIOS BY TUTIE — BRAND COLORS
+========================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Official Brand Colors */
+  --brand-primary: #095e8e;
+  --brand-secondary: #317da2;
+  --brand-seasonal: #e6582d;
+  --brand-decorative: #ec7442;
+  --brand-artisan: #d9a13a;
+
+  /* Storefront */
+  --storefront-bg: #faf6ee;
+  --storefront-surface: #ffffff;
+  --storefront-text: #25313a;
+  --storefront-border: #e5e0d8;
+
+  /* Admin Dashboard */
+  --admin-bg: #faf6ee;
+  --admin-surface: #ffffff;
+  --admin-sidebar: #095e8e;
+  --admin-sidebar-text: #ffffff;
+  --admin-sidebar-muted: #dceaf1;
+  --admin-sidebar-active: #317da2;
+  --admin-sidebar-active-text: #ffffff;
+
+  --admin-text: #25313a;
+  --admin-muted: #64727a;
+  --admin-border: #e5e0d8;
+  --admin-hover: #faf6ee;
+
+  --admin-accent: #dceaf1;
+  --admin-accent-text: #095e8e;
+
+  /* Decorative gold — use sparingly */
+  --admin-gold: #d9a13a;
+  /* Global Theme */
+  --background: var(--admin-bg);
+  --foreground: var(--admin-text);
 }
 
 @theme inline {
@@ -12,11 +51,13 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ==========================================
+   GLOBAL STYLES
+========================================== */
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
