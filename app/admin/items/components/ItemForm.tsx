@@ -137,14 +137,6 @@ export default function ItemForm({ item, onCancel, onSuccess }: ItemFormProps) {
       return;
     }
 
-    function toggleCategory(categoryId: string) {
-      setSelectedCategoryIds((current) =>
-        current.includes(categoryId)
-          ? current.filter((id) => id !== categoryId)
-          : [...current, categoryId],
-      );
-    }
-
     setSavingCategory(true);
 
     try {
@@ -524,7 +516,8 @@ export default function ItemForm({ item, onCancel, onSuccess }: ItemFormProps) {
             <input
               id="item-price"
               required
-              type="number"
+              type="text"
+              inputMode="decimal"
               min="0"
               step="0.01"
               value={basePrice}
@@ -543,12 +536,12 @@ export default function ItemForm({ item, onCancel, onSuccess }: ItemFormProps) {
         )}
 
         {/* Actions */}
-        <div className="flex justify-end gap-3 border-t border(--admin-border) pt-5">
+        <div className="relative z-10 flex justify-end gap-3 border-t border-[#E5E0D8] pt-5">
           <button
             type="button"
             onClick={onCancel}
             disabled={saving}
-            className="cursor-pointer rounded-lg border border(--admin-border) px-4 py-2.5 text-sm font-medium text(--admin-text) transition hover:bg(--admin-hover) disabled:opacity-60"
+            className="cursor-pointer rounded-lg border border-[#E5E0D8] bg-white px-4 py-2.5 text-sm font-medium text-[#25313A] hover:bg-[#FAF6EE] disabled:opacity-60"
           >
             Cancel
           </button>
@@ -556,7 +549,7 @@ export default function ItemForm({ item, onCancel, onSuccess }: ItemFormProps) {
           <button
             type="submit"
             disabled={saving}
-            className="cursor-pointer flex items-center gap-2 rounded-lg bg-var[(--admin-sidebar px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+            className="cursor-pointer relative z-20 flex min-w-35 items-center justify-center gap-2 rounded-lg bg-[#095E8E] px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-[#074B72] disabled:opacity-60"
           >
             {saving && <Loader2 size={16} className="animate-spin" />}
             {saving ? "Saving..." : item ? "Save Changes" : "Create Item"}
@@ -574,7 +567,7 @@ export default function ItemForm({ item, onCancel, onSuccess }: ItemFormProps) {
             }
           }}
         >
-          <div className="w-full max-w-sm rounded-xl bg(--admin-surface) p-5 shadow-2xl">
+          <div className="w-full max-w-sm rounded-xl bg-(--admin-surface) p-5 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="font-semibold text(--admin-text)">
@@ -656,7 +649,7 @@ export default function ItemForm({ item, onCancel, onSuccess }: ItemFormProps) {
                 <button
                   type="submit"
                   disabled={savingCategory}
-                  className="cursor-pointer flex items-center gap-2 rounded-lg bg(--admin-sidebar) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#095E8E] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#074B72] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {savingCategory && (
                     <Loader2 size={15} className="animate-spin" />

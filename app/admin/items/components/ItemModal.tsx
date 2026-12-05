@@ -28,7 +28,8 @@ export default function ItemModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-(--admin-surface) shadow-2xl">
+      <div className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        {" "}
         {/* Header */}
         <div className="flex items-center justify-between border-b border-(--admin-border) px-6 py-5">
           <div>
