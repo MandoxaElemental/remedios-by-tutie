@@ -63,13 +63,6 @@ async function DropsContent() {
 export default function DropsPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-(--admin-text)">Drops</h1>
-        <p className="mt-1 text-sm text-(--admin-muted)">
-          Manage your bakery's current and upcoming events.
-        </p>
-      </div>
-
       <Suspense fallback={<DropsLoading />}>
         <DropsContent />
       </Suspense>

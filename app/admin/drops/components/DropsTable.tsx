@@ -278,11 +278,11 @@ export default function DropsTable({ drops }: DropsTableProps) {
         {/* Page Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-(--admin-text)">
-              Your Drops
-            </h2>
+            <h1 className="text-2xl font-semibold text-(--admin-text)">
+              Drops
+            </h1>
             <p className="mt-1 text-sm text-(--admin-muted)">
-              Manage your current and upcoming bakery events.
+              Manage your shop's current and upcoming events.
             </p>
           </div>
 

@@ -55,9 +55,9 @@ export default function Sidebar({
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 flex flex-col
-          border-r border-[var(--admin-border)]
-          bg-[var(--admin-sidebar)]
-          text-[var(--admin-sidebar-text)]
+          border-r border-(--admin-border)
+          bg-(--admin-sidebar)
+          text-(--admin-sidebar-text)
           transition-all duration-200
           md:translate-x-0
           ${collapsed ? "md:w-19" : "md:w-64"}
@@ -65,22 +65,22 @@ export default function Sidebar({
         `}
       >
         {/* Brand */}
-        <div className="flex h-20 items-center justify-between border-b border-white/10 px-5">
+        <div className="flex h-20 items-center justify-between border-b border-white/10 bg-white px-5">
           <Link
-            href="/admin"
+            href="/"
             onClick={onClose}
             className="flex min-w-0 items-center gap-3"
           >
-            {/* <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--admin-accent)] text-[var(--admin-sidebar)]">
-              <Wheat size={22} />
-            </div> */}
-
             <span
               className={`overflow-hidden whitespace-nowrap text-sm font-bold tracking-[0.15em] ${
                 collapsed ? "md:hidden" : ""
               }`}
             >
-              Remedios by Tutie
+              <img
+                src="/Remedios_Logo.png"
+                alt="Remedios by Tutie"
+                className="w-full"
+              />
             </span>
           </Link>
 
@@ -96,7 +96,7 @@ export default function Sidebar({
         {/* Main navigation */}
         <div className="flex-1 overflow-y-auto px-3 py-6">
           <p
-            className={`mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--admin-sidebar-muted)] ${
+            className={`mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-(--admin-sidebar-muted) ${
               collapsed ? "md:hidden" : ""
             }`}
           >
@@ -118,8 +118,8 @@ export default function Sidebar({
                     text-sm transition-colors
                     ${
                       active
-                        ? "bg-[var(--admin-sidebar-active)] text-[var(--admin-sidebar-active-text)]"
-                        : "text-[var(--admin-sidebar-text)] hover:bg-white/10"
+                        ? "bg-(--admin-sidebar-active) text-(--admin-sidebar-active-text)"
+                        : "text-(--admin-sidebar-text) hover:bg-white/10"
                     }
                     ${collapsed ? "md:justify-center md:px-0" : ""}
                   `}
@@ -136,7 +136,7 @@ export default function Sidebar({
 
                   {label === "Inbox" && (
                     <span
-                      className={`ml-auto rounded-full bg-[var(--admin-accent)] px-2 py-0.5 text-[10px] font-semibold text-[var(--admin-sidebar)] ${
+                      className={`ml-auto rounded-full bg-(--admin-accent) px-2 py-0.5 text-[10px] font-semibold text-(--admin-sidebar) ${
                         collapsed ? "md:hidden" : ""
                       }`}
                     >
@@ -160,8 +160,8 @@ export default function Sidebar({
               transition-colors hover:bg-white/10
               ${
                 isActive("/admin/settings")
-                  ? "bg-[var(--admin-sidebar-active)] text-[var(--admin-sidebar-active-text)]"
-                  : "text-[var(--admin-sidebar-text)]"
+                  ? "bg-(--admin-sidebar-active) text-(--admin-sidebar-active-text)"
+                  : "text-(--admin-sidebar-text)"
               }
               ${collapsed ? "md:justify-center md:px-0" : ""}
             `}

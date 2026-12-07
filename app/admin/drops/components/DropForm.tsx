@@ -501,7 +501,7 @@ export default function DropForm({ drop, onClose, onSuccess }: DropFormProps) {
       {/* STOREFRONT BANNER */}
       <section className="space-y-4">
         {/* BANNER PREVIEW */}
-        <div className="relative flex min-h-[220px] items-center overflow-hidden rounded-xl border border-(--admin-border) bg-(--admin-hover)">
+        <div className="relative flex min-h-55 items-center overflow-hidden rounded-xl border border-(--admin-border) bg-(--admin-hover)">
           {bannerImageUrl && (
             <img
               src={bannerImageUrl}
@@ -536,7 +536,7 @@ export default function DropForm({ drop, onClose, onSuccess }: DropFormProps) {
 
               <span className="flex items-start gap-2 text-left">
                 <MapPin size={14} className="mt-0.5 shrink-0" />
-                <span className="min-w-0 break-words">
+                <span className="min-w-0 wrap-break-word-words">
                   {pickupLocation || "Pickup location"}
                 </span>
               </span>

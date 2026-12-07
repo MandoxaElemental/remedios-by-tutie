@@ -47,11 +47,6 @@ export default function AdminOverview() {
             Here's what's happening with your bakery.
           </p>
         </div>
-
-        <div className="flex items-center gap-2 rounded-lg border border-(--admin-border) bg-(--admin-surface) px-3 py-2 text-sm text-(--admin-muted)">
-          <Clock size={16} />
-          Dashboard Overview
-        </div>
       </div>
 
       {/* Statistics */}

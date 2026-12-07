@@ -166,7 +166,7 @@ export default function ItemsTable({ items }: ItemsTableProps) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-(--admin-border) bg-(--admin-surface) px-3 py-2.5 text-sm text-(--admin-text) outline-none"
+            className="cursor-pointer rounded-lg border border-(--admin-border) bg-(--admin-surface) px-3 py-2.5 text-sm text-(--admin-text) outline-none"
           >
             <option value="all">All items</option>
             <option value="active">Active</option>

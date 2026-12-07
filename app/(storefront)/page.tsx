@@ -1,32 +1,103 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
 import Link from "next/link";
-import { ArrowRight, MapPin, Package, ShoppingBag, Wheat } from "lucide-react";
+import { ArrowRight, MapPin, Package, ShoppingBag } from "lucide-react";
+
+async function UpcomingDrops() {
+  await connection();
+
+  const supabase = await createClient();
+
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: "America/Los_Angeles",
+  });
+
+  const { data: drops, error } = await supabase
+    .from("drops")
+    .select("id, name, slug, banner_image_path, pickup_date")
+    .eq("status", "published")
+    .eq("visibility", "public")
+    .gte("pickup_date", today)
+    .order("pickup_date", { ascending: true });
+
+  if (error) {
+    console.error("UPCOMING DROPS ERROR:", error);
+
+    return (
+      <p className="mt-14 text-center text-sm text-[#69737A]">
+        We couldn't load upcoming collections. Please check back soon.
+      </p>
+    );
+  }
+
+  if (!drops || drops.length === 0) {
+    return (
+      <div className="mx-auto mt-14 max-w-2xl rounded-2xl border border-dashed border-[#D9D2C7] bg-[#FAF6EE] px-8 py-14 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E6F0F5] text-[#095E8E]">
+          <ShoppingBag size={27} strokeWidth={1.5} />
+        </div>
+
+        <h3 className="mt-6 text-xl font-semibold text-[#095E8E]">
+          Something delicious is in the works.
+        </h3>
+
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#69737A]">
+          Our next collection is being prepared. Keep an eye out for upcoming
+          menus and pre-order announcements.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto mt-14 grid w-full max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-2">
+      {drops.map((drop) => {
+        const bannerImageUrl = drop.banner_image_path
+          ? supabase.storage
+              .from("drop-images")
+              .getPublicUrl(drop.banner_image_path).data.publicUrl
+          : null;
+
+        return (
+          <Link
+            key={drop.id}
+            href={`/drops/${drop.slug}`}
+            className="group relative flex min-h-64 items-center overflow-hidden rounded-2xl bg-[#095E8E] shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            {bannerImageUrl && (
+              <img
+                src={bannerImageUrl}
+                alt={drop.name}
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+            )}
+
+            <div className="absolute inset-0 bg-linear-to-r from-black/65 via-black/35 to-transparent" />
+
+            <div className="relative z-10 w-full max-w-lg px-7 py-10 text-left">
+              <h3 className="mt-3 text-3xl font-bold text-white">
+                {drop.name}
+              </h3>
+
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:gap-3">
+                Explore Drop
+                <ArrowRight size={17} />
+              </span>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#25313A]">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-[#FAF6EE]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link href="/" className="flex flex-col">
-            <span className="text-2xl font-semibold tracking-tight text-[#095E8E]">
-              Remedios
-            </span>
-            <span className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#317DA2]">
-              By Tutie
-            </span>
-          </Link>
-
-          <Link
-            href="/admin/login"
-            className="rounded-full border border-[#095E8E] px-5 py-2.5 text-sm font-semibold text-[#095E8E] transition hover:bg-[#095E8E] hover:text-white"
-          >
-            Admin Login
-          </Link>
-        </div>
-      </header>
-
       {/* Hero */}
-      <section className="relative overflow-hidden">
+      {/* <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
           <div className="relative z-10">
             <p className="mb-5 text-xs font-semibold uppercase tracking-[0.25em] text-[#E6582D]">
@@ -56,41 +127,17 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Upcoming Drops */}
       <section id="upcoming-drops" className="bg-white py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E6582D]">
-              Limited-time offerings
-            </p>
-
-            <h2 className="mt-4 text-4xl font-semibold tracking-tight text-[#095E8E] md:text-5xl">
-              Upcoming Drops
-            </h2>
-
-            <p className="mt-5 leading-7 text-[#69737A]">
-              Special menus and seasonal favorites, available for a limited
-              time. Check back to see what we're baking next.
-            </p>
-          </div>
-
-          <div className="mx-auto mt-14 max-w-2xl rounded-2xl border border-dashed border-[#D9D2C7] bg-[#FAF6EE] px-8 py-14 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E6F0F5] text-[#095E8E]">
-              <ShoppingBag size={27} strokeWidth={1.5} />
-            </div>
-
-            <h3 className="mt-6 text-xl font-semibold text-[#095E8E]">
-              Something delicious is in the works.
-            </h3>
-
-            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#69737A]">
-              Our next collection is being prepared. Keep an eye out for
-              upcoming menus and pre-order announcements.
-            </p>
-          </div>
-        </div>
+        <Suspense
+          fallback={
+            <p className="mt-14 text-center">Loading upcoming drops...</p>
+          }
+        >
+          <UpcomingDrops />
+        </Suspense>
       </section>
 
       {/* How It Works */}
@@ -163,9 +210,6 @@ export default function Home() {
               <h2 className="text-3xl font-semibold">Remedios</h2>
               <p className="mt-1 text-xs uppercase tracking-[0.28em] text-white/65">
                 By Tutie
-              </p>
-              <p className="mt-5 max-w-sm text-sm leading-6 text-white/75">
-                Thoughtfully made baked goods for the moments worth sharing.
               </p>
             </div>
 
