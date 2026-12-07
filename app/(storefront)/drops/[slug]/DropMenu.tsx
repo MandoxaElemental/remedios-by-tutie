@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ProductModal from "./ProductModal";
+import { useCart } from "../../components/CartProvider";
 
 export type MenuCategory = {
   id: string;
@@ -47,9 +48,11 @@ export type MenuItem = {
 type DropMenuProps = {
   items: MenuItem[];
   categories: MenuCategory[];
+  dropId: string;
 };
 
-export default function DropMenu({ items, categories }: DropMenuProps) {
+export default function DropMenu({ items, categories, dropId }: DropMenuProps) {
+  const { addItem } = useCart();
   const [activeCategory, setActiveCategory] = useState("overview");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const groupedItems = categories
@@ -179,9 +182,20 @@ export default function DropMenu({ items, categories }: DropMenuProps) {
         isOpen={selectedItem !== null}
         onClose={() => setSelectedItem(null)}
         onAddToCart={(item, quantity, selections, specialInstructions) => {
-          console.log("Product ready for cart:", {
-            item,
+          const optionTotal = selections.reduce(
+            (total, selection) => total + selection.priceAdjustment,
+            0,
+          );
+
+          addItem({
+            dropId,
+            itemId: item.id,
+            name: item.name,
+            imageUrl: item.imageUrl,
+            imageAlt: item.imageAlt,
+            unitPrice: item.price + optionTotal,
             quantity,
+            quantityLimit: item.quantityLimit,
             selections,
             specialInstructions,
           });

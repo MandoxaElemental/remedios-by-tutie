@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import StorefrontHeader from "./components/StorefrontHeader";
 import { CartProvider } from "./components/CartProvider";
 
@@ -9,7 +10,16 @@ export default function StorefrontLayout({
   return (
     <CartProvider>
       <StorefrontHeader />
-      {children}
+
+      <Suspense
+        fallback={
+          <main className="mx-auto w-full max-w-7xl px-6 py-10">
+            <p className="text-[#25313A]">Loading...</p>
+          </main>
+        }
+      >
+        {children}
+      </Suspense>
     </CartProvider>
   );
 }

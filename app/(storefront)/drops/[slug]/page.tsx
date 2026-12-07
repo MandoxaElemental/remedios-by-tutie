@@ -383,7 +383,11 @@ base_price,
 
           {/* Drop menu */}
           <section className="lg:col-span-3">
-            <DropMenu items={menuItems} categories={categories} />
+            <DropMenu
+              items={menuItems}
+              categories={categories}
+              dropId={drop.id}
+            />
           </section>
         </div>
       </div>
