@@ -10,11 +10,13 @@ import {
   Clock,
   Package,
   Pencil,
+  Trash2,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
 import type { Drop } from "../page";
 import DropModal from "./DropModal";
+import { deleteDrop } from "../actions";
 
 type DropsTableProps = {
   drops: Drop[];
@@ -27,6 +29,9 @@ export default function DropsTable({ drops }: DropsTableProps) {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedDrop, setSelectedDrop] = useState<Drop | null>(null);
+  const [dropToDelete, setDropToDelete] = useState<Drop | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const [collapsedSections, setCollapsedSections] = useState<
     Record<DropSection, boolean>
@@ -53,6 +58,30 @@ export default function DropsTable({ drops }: DropsTableProps) {
 
     return { current, upcoming, previous };
   }, [drops]);
+
+  async function handleDeleteDrop() {
+    if (!dropToDelete || isDeleting) return;
+
+    setIsDeleting(true);
+    setDeleteError("");
+
+    const result = await deleteDrop(dropToDelete.id);
+
+    setIsDeleting(false);
+
+    if (result.success) {
+      setDropToDelete(null);
+      router.refresh();
+
+      if (result.message !== "Drop deleted successfully.") {
+        alert(result.message);
+      }
+
+      return;
+    }
+
+    setDeleteError(result.message);
+  }
 
   function openCreateModal() {
     setSelectedDrop(null);
@@ -204,14 +233,30 @@ export default function DropsTable({ drops }: DropsTableProps) {
           </div>
         </div>
 
-        {/* Edit Button */}
-        <button
-          onClick={() => openEditModal(drop)}
-          className="cursor-pointer flex items-center justify-center gap-2 rounded-lg border border-(--admin-border) px-4 py-2 text-sm font-medium text-(--admin-text) transition hover:bg-(--admin-hover)"
-        >
-          <Pencil size={15} />
-          Edit
-        </button>
+        {/* Drop Actions */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openEditModal(drop)}
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-(--admin-border) px-4 py-2 text-sm font-medium text-(--admin-text) transition hover:bg-(--admin-hover)"
+          >
+            <Pencil size={15} />
+            Edit
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteError("");
+              setDropToDelete(drop);
+            }}
+            aria-label={`Delete ${drop.name}`}
+            title="Delete Drop"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-(--admin-muted) transition hover:bg-red-50 hover:text-red-600"
+          >
+            <Trash2 size={17} />
+          </button>
+        </div>
       </div>
     );
   }
@@ -322,6 +367,65 @@ export default function DropsTable({ drops }: DropsTableProps) {
           "Your completed and archived drops.",
         )}
       </div>
+
+      {/* Delete Confirmation */}
+      {dropToDelete && (
+        <div className="fixed inset-0 z-120 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl border border-(--admin-border) bg-(--admin-surface) p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                <Trash2 size={20} />
+              </div>
+
+              <div>
+                <h2 className="text-lg font-semibold text-(--admin-text)">
+                  Delete this Drop?
+                </h2>
+
+                <p className="mt-1 text-sm text-(--admin-muted)">
+                  Are you sure you want to permanently delete{" "}
+                  <span className="font-semibold text-(--admin-text)">
+                    {dropToDelete.name}
+                  </span>
+                  ? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-4 rounded-lg bg-(--admin-accent) p-3 text-sm text-(--admin-muted)">
+              Drops with existing orders cannot be deleted. Their order history
+              must be preserved, so those Drops should be archived instead.
+            </p>
+
+            {deleteError && (
+              <p className="mt-3 text-sm text-red-600">{deleteError}</p>
+            )}
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => {
+                  setDropToDelete(null);
+                  setDeleteError("");
+                }}
+                className="cursor-pointer rounded-lg border border-(--admin-border) px-4 py-2 text-sm font-medium text-(--admin-text) transition hover:bg-(--admin-hover) disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleDeleteDrop}
+                className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isDeleting ? "Deleting..." : "Delete Drop"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create / Edit Modal */}
       {modalOpen && (

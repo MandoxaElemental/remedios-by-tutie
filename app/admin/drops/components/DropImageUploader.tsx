@@ -99,7 +99,7 @@ export default function DropImageUploader({
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between">
+      {/* <div className="flex items-center justify-between">
         {storagePath && (
           <button
             type="button"
@@ -107,11 +107,10 @@ export default function DropImageUploader({
             disabled={uploading}
             className="cursor-pointer inline-flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
           >
-            <X size={14} />
             Remove
           </button>
         )}
-      </div>
+      </div> */}
 
       <input
         ref={fileInputRef}

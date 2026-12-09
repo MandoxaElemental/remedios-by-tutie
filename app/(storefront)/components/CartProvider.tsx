@@ -32,6 +32,13 @@ export type CartItem = {
   specialInstructions: string;
 };
 
+export type CartPickup = {
+  pickupDate: string;
+  pickupTime: string;
+  pickupStartTime: string;
+  pickupEndTime: string;
+};
+
 type AddCartItemInput = Omit<CartItem, "id">;
 
 type CartContextType = {
@@ -42,6 +49,8 @@ type CartContextType = {
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   clearCart: () => void;
+  pickup: CartPickup | null;
+  setPickup: (pickup: CartPickup | null) => void;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -50,6 +59,7 @@ const STORAGE_KEY = "remedios-shopping-cart";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [pickup, setPickup] = useState<CartPickup | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
   // Load saved cart
@@ -58,7 +68,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const savedCart = localStorage.getItem(STORAGE_KEY);
 
       if (savedCart) {
-        setItems(JSON.parse(savedCart));
+        const parsedCart = JSON.parse(savedCart);
+
+        // Support both the old array format and the new object format.
+        if (Array.isArray(parsedCart)) {
+          setItems(parsedCart);
+        } else if (parsedCart && typeof parsedCart === "object") {
+          setItems(Array.isArray(parsedCart.items) ? parsedCart.items : []);
+          setPickup(parsedCart.pickup ?? null);
+        }
       }
     } catch {
       console.error("Unable to load saved cart.");
@@ -68,14 +86,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Save cart whenever it changes
+  // Save cart and pickup selection whenever they change
   useEffect(() => {
     if (!isLoaded) return;
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items, isLoaded]);
-
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          items,
+          pickup,
+        }),
+      );
+    } catch {
+      console.error("Unable to save cart.");
+    }
+  }, [items, pickup, isLoaded]);
   const addItem = useCallback((newItem: AddCartItemInput) => {
     setItems((currentItems) => {
+      const requestedQuantity = Math.floor(newItem.quantity);
+
+      if (!Number.isFinite(requestedQuantity) || requestedQuantity < 1) {
+        return currentItems;
+      }
+
+      const maxQuantity = newItem.quantityLimit ?? 99;
       const existingIndex = currentItems.findIndex((item) => {
         return (
           item.itemId === newItem.itemId &&
@@ -93,7 +128,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
           return {
             ...item,
-            quantity: Math.min(item.quantity + newItem.quantity, maxQuantity),
+            quantity: Math.min(item.quantity + requestedQuantity, maxQuantity),
           };
         });
       }
@@ -102,6 +137,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ...currentItems,
         {
           ...newItem,
+          quantity: Math.min(requestedQuantity, maxQuantity),
           id: crypto.randomUUID(),
         },
       ];
@@ -129,6 +165,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => {
     setItems([]);
+    setPickup(null);
   }, []);
 
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
@@ -143,6 +180,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       itemCount,
       subtotal,
+      pickup,
+      setPickup,
       addItem,
       updateQuantity,
       removeItem,
@@ -152,6 +191,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       itemCount,
       subtotal,
+      pickup,
+      setPickup,
       addItem,
       updateQuantity,
       removeItem,

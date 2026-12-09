@@ -107,7 +107,6 @@ export default async function DropPage({ params }: DropPageProps) {
 allow_special_instructions,
 special_instructions_label,
 special_instructions_max_length,
-base_price,
   base_price,
   category_id,
   item_images (
@@ -387,6 +386,7 @@ base_price,
               items={menuItems}
               categories={categories}
               dropId={drop.id}
+              pickupDates={dates}
             />
           </section>
         </div>

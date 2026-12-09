@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import CartPreview from "./CartPreview";
 
 export default function StorefrontHeader() {
   return (
@@ -21,14 +21,7 @@ export default function StorefrontHeader() {
             Login
           </Link>
 
-          <Link
-            href="/cart"
-            aria-label="Shopping cart"
-            className="relative flex items-center gap-2 text-[#095E8E] transition hover:text-[#317DA2]"
-          >
-            <ShoppingBag size={23} strokeWidth={1.7} />
-            <span className="hidden text-sm font-semibold sm:inline">Cart</span>
-          </Link>
+          <CartPreview />
         </nav>
       </div>
     </header>

@@ -76,11 +76,7 @@ export default function Topbar({
       >
         <Menu size={24} />
       </button>
-      <div>
-        <p className="text-sm font-medium text-(--admin-text)">
-          Administration
-        </p>
-      </div>
+      <div></div>
 
       <div className="flex items-center gap-4">
         <div className="hidden items-center gap-2 sm:flex">

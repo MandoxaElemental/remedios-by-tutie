@@ -49,9 +49,20 @@ type DropMenuProps = {
   items: MenuItem[];
   categories: MenuCategory[];
   dropId: string;
+  pickupDates: {
+    id: string;
+    pickup_date: string;
+    pickup_start_time: string;
+    pickup_end_time: string;
+  }[];
 };
 
-export default function DropMenu({ items, categories, dropId }: DropMenuProps) {
+export default function DropMenu({
+  items,
+  categories,
+  dropId,
+  pickupDates,
+}: DropMenuProps) {
   const { addItem } = useCart();
   const [activeCategory, setActiveCategory] = useState("overview");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
