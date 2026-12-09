@@ -227,10 +227,11 @@ function ProductCard({
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer group w-full overflow-hidden rounded-xl border border-(--storefront-border) bg-white text-left transition-shadow hover:shadow-md"
+      className="group flex w-full cursor-pointer items-center gap-4 overflow-hidden rounded-xl border border-(--storefront-border) bg-white p-3 text-left transition-shadow hover:shadow-md sm:block sm:p-0"
     >
+      {/* Product Image */}
       {item.imageUrl ? (
-        <div className="aspect-square overflow-hidden bg-(--storefront-bg)">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-(--storefront-bg) sm:h-auto sm:w-full sm:rounded-none sm:aspect-square">
           <img
             src={item.imageUrl}
             alt={item.imageAlt}
@@ -238,14 +239,15 @@ function ProductCard({
           />
         </div>
       ) : (
-        <div className="flex aspect-square items-center justify-center bg-(--storefront-bg)">
-          <span className="text-sm text-(--storefront-text)/40">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-(--storefront-bg) sm:aspect-square sm:h-auto sm:w-full sm:rounded-none">
+          <span className="px-2 text-center text-xs text-(--storefront-text)/40">
             Image coming soon
           </span>
         </div>
       )}
 
-      <div className="p-4">
+      {/* Product Details */}
+      <div className="min-w-0 flex-1 p-0 sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-semibold text-(--storefront-text)">
             {item.name}
@@ -256,7 +258,13 @@ function ProductCard({
           </span>
         </div>
 
-        <p className="mt-3 text-xs font-semibold text-(--brand-primary)">
+        {item.description && (
+          <p className="mt-1 line-clamp-2 text-xs text-(--storefront-text)/60">
+            {item.description}
+          </p>
+        )}
+
+        <p className="mt-2 text-xs font-semibold text-(--brand-primary)">
           Customize & Add to Cart →
         </p>
       </div>

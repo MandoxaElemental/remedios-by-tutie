@@ -1,12 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ShoppingBag, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 
 export default function CartPreview() {
   const [isOpen, setIsOpen] = useState(false);
+
+  const cartPreviewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        cartPreviewRef.current &&
+        !cartPreviewRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
   const { items, itemCount, subtotal } = useCart();
 
   const formatPrice = (price: number) =>
@@ -16,7 +35,7 @@ export default function CartPreview() {
     });
 
   return (
-    <div className="relative">
+    <div ref={cartPreviewRef} className="relative">
       {/* Cart Trigger */}
       <button
         type="button"

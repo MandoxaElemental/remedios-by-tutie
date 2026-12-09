@@ -1,10 +1,11 @@
+import Link from "next/link";
 import {
   ShoppingBag,
   DollarSign,
   CalendarDays,
   MessageSquare,
   ArrowUpRight,
-  Clock,
+  Store,
 } from "lucide-react";
 
 const stats = [
@@ -47,6 +48,14 @@ export default function AdminOverview() {
             Here's what's happening with your bakery.
           </p>
         </div>
+
+        <Link
+          href="/"
+          className="inline-flex w-fit items-center gap-2 rounded-lg border border-(--admin-border) bg-(--admin-surface) px-4 py-2.5 text-sm font-medium text-(--admin-text) transition hover:bg-(--admin-hover)"
+        >
+          <Store size={17} />
+          Return to Store
+        </Link>
       </div>
 
       {/* Statistics */}
