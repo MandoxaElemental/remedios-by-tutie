@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
 import DropMenu, { type MenuCategory, type MenuItem } from "./DropMenu";
 
 type PickupDate = {
@@ -14,7 +15,24 @@ type DropPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export default async function DropPage({ params }: DropPageProps) {
+export default function DropPage({ params }: DropPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-(--storefront-bg) p-8">
+          <div className="mx-auto max-w-7xl animate-pulse">
+            <div className="h-8 w-48 rounded bg-[#E5E0D8]" />
+            <div className="mt-8 h-64 rounded-2xl bg-[#E5E0D8]" />
+          </div>
+        </main>
+      }
+    >
+      <DropPageContent params={params} />
+    </Suspense>
+  );
+}
+
+async function DropPageContent({ params }: DropPageProps) {
   await connection();
 
   const { slug } = await params;
