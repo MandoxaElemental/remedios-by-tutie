@@ -52,43 +52,63 @@ async function UpcomingDrops() {
   }
 
   return (
-    <div className="mx-auto mt-14 grid w-full max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-2">
-      {drops.map((drop) => {
-        const bannerImageUrl = drop.banner_image_path
-          ? supabase.storage
-              .from("drop-images")
-              .getPublicUrl(drop.banner_image_path).data.publicUrl
-          : null;
+    <div className="mx-auto max-w-7xl px-6">
+      {/* Section Heading */}
+      <div className="text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E6582D]">
+          Fresh from the kitchen
+        </p>
 
-        return (
-          <Link
-            key={drop.id}
-            href={`/drops/${drop.slug}`}
-            className="group relative flex min-h-64 items-center overflow-hidden rounded-2xl bg-[#095E8E] shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-          >
-            {bannerImageUrl && (
-              <img
-                src={bannerImageUrl}
-                alt={drop.name}
-                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-              />
-            )}
+        <h2 className="mt-4 text-4xl font-semibold tracking-tight text-[#095E8E] md:text-5xl">
+          This Season's Drop
+        </h2>
 
-            <div className="absolute inset-0 bg-linear-to-r from-black/65 via-black/35 to-transparent" />
+        <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-[#69737A]">
+          Discover our latest collection of thoughtfully made treats, prepared
+          for the season and ready to be enjoyed.
+        </p>
+      </div>
 
-            <div className="relative z-10 w-full max-w-lg px-7 py-10 text-left">
-              <h3 className="mt-3 text-3xl font-bold text-white">
-                {drop.name}
-              </h3>
+      {/* Drop Cards */}
+      <div className="mx-auto mt-12 grid w-full max-w-6xl gap-8 sm:px-2 md:grid-cols-2">
+        {" "}
+        {drops.map((drop) => {
+          const bannerImageUrl = drop.banner_image_path
+            ? supabase.storage
+                .from("drop-images")
+                .getPublicUrl(drop.banner_image_path).data.publicUrl
+            : null;
 
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:gap-3">
-                Explore Drop
-                <ArrowRight size={17} />
-              </span>
-            </div>
-          </Link>
-        );
-      })}
+          return (
+            <Link
+              key={drop.id}
+              href={`/drops/${drop.slug}`}
+              className="group relative flex min-h-64 items-center overflow-hidden rounded-2xl bg-[#095E8E] shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+            >
+              {bannerImageUrl && (
+                <img
+                  src={bannerImageUrl}
+                  alt={drop.name}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              )}
+
+              <div className="absolute inset-0 bg-linear-to-r from-black/65 via-black/35 to-transparent" />
+
+              <div className="relative z-10 w-full max-w-lg px-7 py-10 text-left">
+                <h3 className="mt-3 text-3xl font-bold text-white">
+                  {drop.name}
+                </h3>
+
+                <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:gap-3">
+                  Explore Drop
+                  <ArrowRight size={17} />
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -97,7 +117,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#25313A]">
       {/* Hero */}
-      {/* <section className="relative overflow-hidden">
+      <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
           <div className="relative z-10">
             <p className="mb-5 text-xs font-semibold uppercase tracking-[0.25em] text-[#E6582D]">
@@ -127,7 +147,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section> */}
+      </section>
 
       {/* Upcoming Drops */}
       <section id="upcoming-drops" className="bg-white py-24">
