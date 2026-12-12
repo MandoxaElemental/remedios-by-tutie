@@ -136,7 +136,6 @@ export default function DropMenu({
       {/* Overview: all products grouped by category */}
       {activeCategory === "overview" ? (
         <div className="min-h-0 flex-1 space-y-10 overflow-y-auto overscroll-contain px-5 py-7 sm:px-6">
-          {" "}
           {groupedItems.map((category) => (
             <section key={category.id}>
               <h2 className="mb-5 text-xl font-semibold text-(--storefront-text)">

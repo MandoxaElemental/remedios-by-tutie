@@ -468,13 +468,12 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled
-                className="mt-6 w-full cursor-not-allowed rounded-full bg-[#095E8E] px-5 py-4 text-sm font-semibold tracking-wide text-white opacity-60"
+              <Link
+                href="/checkout"
+                className="mt-6 flex w-full items-center justify-center rounded-full bg-[#095E8E] px-5 py-4 text-sm font-semibold tracking-wide text-white transition hover:bg-[#074D75]"
               >
-                CHECKOUT COMING SOON
-              </button>
+                PROCEED TO CHECKOUT
+              </Link>
             </div>
 
             {/* Receipt Footer */}

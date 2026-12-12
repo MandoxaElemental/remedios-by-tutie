@@ -5,6 +5,20 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { ArrowRight, MapPin, Package, ShoppingBag } from "lucide-react";
 
+type DropPickupDate = {
+  pickup_date: string;
+};
+
+type UpcomingDrop = {
+  id: string;
+  name: string;
+  slug: string;
+  banner_image_path: string | null;
+  pickup_date: string | null;
+  pickup_dates: DropPickupDate[] | null;
+  upcomingDates: string[];
+};
+
 async function UpcomingDrops() {
   await connection();
 
@@ -16,11 +30,20 @@ async function UpcomingDrops() {
 
   const { data: drops, error } = await supabase
     .from("drops")
-    .select("id, name, slug, banner_image_path, pickup_date")
+    .select(
+      `
+      id,
+      name,
+      slug,
+      banner_image_path,
+      pickup_date,
+      pickup_dates:drop_pickup_dates (
+        pickup_date
+      )
+    `,
+    )
     .eq("status", "published")
-    .eq("visibility", "public")
-    .gte("pickup_date", today)
-    .order("pickup_date", { ascending: true });
+    .eq("visibility", "public");
 
   if (error) {
     console.error("UPCOMING DROPS ERROR:", error);
@@ -32,7 +55,25 @@ async function UpcomingDrops() {
     );
   }
 
-  if (!drops || drops.length === 0) {
+  const upcomingDrops: UpcomingDrop[] = (drops ?? [])
+    .map((drop) => {
+      const dates = [
+        ...new Set([
+          ...(drop.pickup_dates ?? []).map((date) => date.pickup_date),
+          ...(drop.pickup_date ? [drop.pickup_date] : []),
+        ]),
+      ]
+        .filter((date) => date >= today)
+        .sort();
+
+      return {
+        ...drop,
+        upcomingDates: dates,
+      };
+    })
+    .filter((drop) => drop.upcomingDates.length > 0);
+
+  if (upcomingDrops.length === 0) {
     return (
       <div className="mx-auto mt-14 max-w-2xl rounded-2xl border border-dashed border-[#D9D2C7] bg-[#FAF6EE] px-8 py-14 text-center">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E6F0F5] text-[#095E8E]">
@@ -53,7 +94,6 @@ async function UpcomingDrops() {
 
   return (
     <div className="mx-auto max-w-7xl px-6">
-      {/* Section Heading */}
       <div className="text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E6582D]">
           Fresh from the kitchen
@@ -69,10 +109,8 @@ async function UpcomingDrops() {
         </p>
       </div>
 
-      {/* Drop Cards */}
       <div className="mx-auto mt-12 grid w-full max-w-6xl gap-8 sm:px-2 md:grid-cols-2">
-        {" "}
-        {drops.map((drop) => {
+        {upcomingDrops.map((drop) => {
           const bannerImageUrl = drop.banner_image_path
             ? supabase.storage
                 .from("drop-images")
@@ -100,6 +138,21 @@ async function UpcomingDrops() {
                   {drop.name}
                 </h3>
 
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {drop.upcomingDates.map((date) => (
+                    <span
+                      key={date}
+                      className="inline-flex items-center rounded-full border border-white/40 bg-black/25 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm"
+                    >
+                      {new Intl.DateTimeFormat("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      }).format(new Date(`${date}T12:00:00Z`))}
+                    </span>
+                  ))}
+                </div>
+
                 <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:gap-3">
                   Explore Drop
                   <ArrowRight size={17} />
@@ -117,33 +170,45 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#FAF6EE] text-[#25313A]">
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
-          <div className="relative z-10">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.25em] text-[#E6582D]">
-              Handmade with love
-            </p>
+      <section className="bg-[#FAF6EE] px-5 py-12 md:px-8 md:py-16">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl shadow-lg md:rounded-3xl">
+          {/* Hero Image */}
+          <img
+            src="/images/hero-image.png"
+            alt="An assortment of freshly baked pastries and breads from Remedios by Tutie"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
 
-            <h1 className="max-w-xl text-5xl font-semibold leading-[1.12] tracking-tight text-[#095E8E] md:text-7xl">
-              A little something
-              <span className="block italic text-[#317DA2]">
-                worth gathering for.
-              </span>
-            </h1>
+          {/* Dark Overlay */}
+          <div className="absolute inset-0 bg-linear-to-r from-black/65 via-black/35 to-black/10" />
 
-            <p className="mt-7 max-w-lg text-lg leading-8 text-[#59636A]">
-              Thoughtfully made baked goods for celebrations, special occasions,
-              and the everyday moments that deserve something sweet.
-            </p>
+          {/* Hero Content */}
+          <div className="relative z-10 flex min-h-105 items-center px-7 py-14 sm:px-12 md:min-h-120 md:px-16">
+            <div className="max-w-xl text-left">
+              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.25em] text-white/90">
+                Flavor at its Prime
+              </p>
 
-            <div className="mt-9 flex flex-wrap gap-4">
-              <a
-                href="#upcoming-drops"
-                className="inline-flex items-center gap-3 rounded-full bg-[#095E8E] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#074B72]"
-              >
-                Explore Upcoming Drops
-                <ArrowRight size={17} />
-              </a>
+              <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
+                Thoughtfully made,
+                <span className="block">beautifully baked.</span>
+              </h1>
+
+              <p className="mt-6 max-w-lg text-base leading-7 text-white/90 md:text-lg">
+                Thoughtfully made baked goods for celebrations, special
+                occasions, and the everyday moments that deserve something
+                sweet.
+              </p>
+
+              <div className="mt-8">
+                <a
+                  href="#upcoming-drops"
+                  className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-[#095E8E] transition hover:bg-[#FAF6EE]"
+                >
+                  Explore Upcoming Drops
+                  <ArrowRight size={17} />
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -211,7 +276,6 @@ export default function Home() {
                   <h3 className="mt-2 text-xl font-semibold text-[#095E8E]">
                     {step.title}
                   </h3>
-
                   <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#69737A]">
                     {step.description}
                   </p>

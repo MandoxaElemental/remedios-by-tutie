@@ -95,7 +95,7 @@ export default function ItemsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-(--admin-text)">Items</h1>
+        <h1 className="text-2xl font-semibold text-(--admin-text)">Products</h1>
         <p className="mt-1 text-sm text-(--admin-muted)">
           Manage your bakery's products, prices, and options.
         </p>

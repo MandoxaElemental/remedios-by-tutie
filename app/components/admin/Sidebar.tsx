@@ -23,7 +23,7 @@ type SidebarProps = {
 const mainLinks = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Drops", href: "/admin/drops", icon: CalendarDays },
-  { label: "Items", href: "/admin/items", icon: Package },
+  { label: "Products", href: "/admin/items", icon: Package },
   { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Inbox", href: "/admin/inbox", icon: MessageSquare },
