@@ -745,7 +745,7 @@ export async function POST(request: Request) {
         },
       },
       success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/checkout?canceled=1`,
+      cancel_url: `${appUrl}/checkout/cancel`,
     });
 
     // Save the Stripe session ID to the order.

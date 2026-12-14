@@ -82,9 +82,8 @@ export default function OrderTicket({
     if (!time) return null;
 
     const [hours, minutes] = time.split(":").map(Number);
-    const date = new Date();
 
-    date.setHours(hours, minutes, 0, 0);
+    const date = new Date(2000, 0, 1, hours, minutes);
 
     return date.toLocaleTimeString("en-US", {
       hour: "numeric",
@@ -92,12 +91,7 @@ export default function OrderTicket({
     });
   };
 
-  const pickupTime =
-    order.pickup_start_time && order.pickup_end_time
-      ? `${formatTime(order.pickup_start_time)} – ${formatTime(
-          order.pickup_end_time,
-        )}`
-      : null;
+  const pickupTime = formatTime(order.pickup_time);
 
   const deliveryAddress = [
     order.delivery_address_line1,

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import OrdersBoard from "./components/OrdersBoard";
 
@@ -30,6 +31,7 @@ export type Order = {
 
   fulfillment_type: "pickup" | "delivery";
   pickup_date: string | null;
+  pickup_time: string | null;
   pickup_start_time: string | null;
   pickup_end_time: string | null;
   pickup_location: string | null;
@@ -79,6 +81,7 @@ function OrdersLoading() {
 }
 
 async function OrdersContent() {
+  await connection();
   const supabase = await createClient();
 
   const { data, error } = await supabase
