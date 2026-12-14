@@ -85,9 +85,12 @@ async function OrdersContent() {
     .from("orders")
     .select(
       `
-        *,
-        order_items (*)
-      `,
+  *,
+  order_items (
+    *,
+    order_item_options (*)
+  )
+`,
     )
     .neq("status", "cancelled")
     .order("created_at", { ascending: false });

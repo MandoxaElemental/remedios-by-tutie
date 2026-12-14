@@ -480,15 +480,18 @@ export default function CheckoutPage() {
         throw new Error(result.error ?? "We couldn't create your order.");
       }
 
-      setOrderNumber(result.orderNumber);
-      setError(null);
-    } catch (err) {
-      console.error("Checkout submission error:", err);
+      if (!result.checkoutUrl) {
+        throw new Error("Unable to open the payment page.");
+      }
+
+      window.location.assign(result.checkoutUrl);
+    } catch (error) {
+      console.error("Checkout submission error:", error);
 
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong while creating your order.",
+        error instanceof Error
+          ? error.message
+          : "We couldn't complete checkout. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
