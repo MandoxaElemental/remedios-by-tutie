@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import ClearCartAfterPayment from "./ClearCartAfterPayment";
 import { CheckCircle2, Clock, MapPin, Package, Truck } from "lucide-react";
 
 type ReceiptOption = {
@@ -143,6 +144,7 @@ export default async function CheckoutSuccessPage({
 
   return (
     <main className="min-h-screen bg-[#FAF6EE] px-4 py-12">
+      <ClearCartAfterPayment />
       <div className="mx-auto max-w-2xl">
         <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6 shadow-sm sm:p-10">
           {/* Brand and confirmation */}

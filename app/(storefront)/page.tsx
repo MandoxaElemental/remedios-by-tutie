@@ -7,6 +7,8 @@ import { ArrowRight, MapPin, Package, ShoppingBag } from "lucide-react";
 
 type DropPickupDate = {
   pickup_date: string;
+  pickup_start_time: string;
+  pickup_end_time: string;
 };
 
 type UpcomingDrop = {
@@ -15,9 +17,30 @@ type UpcomingDrop = {
   slug: string;
   banner_image_path: string | null;
   pickup_date: string | null;
+  pickup_start_time: string | null;
+  pickup_end_time: string | null;
+  order_closes_at: string | null;
   pickup_dates: DropPickupDate[] | null;
-  upcomingDates: string[];
+  upcomingDates: DropPickupDate[];
 };
+
+function formatTime(time: string) {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function formatPickupDate(date: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T12:00:00Z`));
+}
 
 async function UpcomingDrops() {
   await connection();
@@ -32,15 +55,20 @@ async function UpcomingDrops() {
     .from("drops")
     .select(
       `
-      id,
-      name,
-      slug,
-      banner_image_path,
-      pickup_date,
-      pickup_dates:drop_pickup_dates (
-        pickup_date
-      )
-    `,
+  id,
+  name,
+  slug,
+  banner_image_path,
+  pickup_date,
+  pickup_start_time,
+  pickup_end_time,
+  order_closes_at,
+  pickup_dates:drop_pickup_dates (
+    pickup_date,
+    pickup_start_time,
+    pickup_end_time
+  )
+`,
     )
     .eq("status", "published")
     .eq("visibility", "public");
@@ -57,22 +85,36 @@ async function UpcomingDrops() {
 
   const upcomingDrops: UpcomingDrop[] = (drops ?? [])
     .map((drop) => {
-      const dates = [
-        ...new Set([
-          ...(drop.pickup_dates ?? []).map((date) => date.pickup_date),
-          ...(drop.pickup_date ? [drop.pickup_date] : []),
-        ]),
-      ]
-        .filter((date) => date >= today)
-        .sort();
+      const schedules = [
+        ...(drop.pickup_dates ?? []),
+        ...(drop.pickup_date
+          ? [
+              {
+                pickup_date: drop.pickup_date,
+                pickup_start_time: drop.pickup_start_time ?? "",
+                pickup_end_time: drop.pickup_end_time ?? "",
+              },
+            ]
+          : []),
+      ];
+
+      const uniqueSchedules = Array.from(
+        new Map(
+          schedules.map((schedule) => [
+            `${schedule.pickup_date}-${schedule.pickup_start_time}-${schedule.pickup_end_time}`,
+            schedule,
+          ]),
+        ).values(),
+      )
+        .filter((schedule) => schedule.pickup_date >= today)
+        .sort((a, b) => a.pickup_date.localeCompare(b.pickup_date));
 
       return {
         ...drop,
-        upcomingDates: dates,
+        upcomingDates: uniqueSchedules,
       };
     })
     .filter((drop) => drop.upcomingDates.length > 0);
-
   if (upcomingDrops.length === 0) {
     return (
       <div className="mx-auto mt-14 max-w-2xl rounded-2xl border border-dashed border-[#D9D2C7] bg-[#FAF6EE] px-8 py-14 text-center">
@@ -109,7 +151,7 @@ async function UpcomingDrops() {
         </p>
       </div>
 
-      <div className="mx-auto mt-12 grid w-full max-w-6xl gap-8 sm:px-2 md:grid-cols-2">
+      <div className="mx-auto mt-12 flex w-full max-w-4xl flex-col gap-8 px-4">
         {upcomingDrops.map((drop) => {
           const bannerImageUrl = drop.banner_image_path
             ? supabase.storage
@@ -121,42 +163,85 @@ async function UpcomingDrops() {
             <Link
               key={drop.id}
               href={`/drops/${drop.slug}`}
-              className="group relative flex min-h-64 items-center overflow-hidden rounded-2xl bg-[#095E8E] shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+              className="group relative block overflow-hidden rounded-3xl bg-[#095E8E] shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
-              {bannerImageUrl && (
-                <img
-                  src={bannerImageUrl}
-                  alt={drop.name}
-                  className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-              )}
+              {/* Banner image */}
+              <div className="relative h-100 sm:h-115">
+                {bannerImageUrl ? (
+                  <img
+                    src={bannerImageUrl}
+                    alt={drop.name}
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-[#095E8E]" />
+                )}
 
-              <div className="absolute inset-0 bg-linear-to-r from-black/65 via-black/35 to-transparent" />
+                {/* Image overlay */}
+                <div className="absolute inset-0 bg-linear-to-b from-black/40 via-black/10 to-black/60" />
 
-              <div className="relative z-10 w-full max-w-lg px-7 py-10 text-left">
-                <h3 className="mt-3 text-3xl font-bold text-white">
-                  {drop.name}
-                </h3>
+                {/* Order deadline */}
+                {drop.order_closes_at && (
+                  <div className="absolute left-5 top-5 z-10 rounded-full bg-white px-4 py-2 text-xs font-bold tracking-wide text-[#25313A] shadow-md sm:left-7 sm:top-7 sm:text-sm">
+                    Order By{" "}
+                    {new Intl.DateTimeFormat("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "America/Los_Angeles",
+                    }).format(new Date(drop.order_closes_at))}
+                  </div>
+                )}
 
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {drop.upcomingDates.map((date) => (
-                    <span
-                      key={date}
-                      className="inline-flex items-center rounded-full border border-white/40 bg-black/25 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm"
-                    >
-                      {new Intl.DateTimeFormat("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        timeZone: "UTC",
-                      }).format(new Date(`${date}T12:00:00Z`))}
-                    </span>
-                  ))}
+                {/* Drop title */}
+                <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-32 pt-10 sm:px-10 sm:pb-36">
+                  <h3 className="max-w-2xl text-3xl font-bold leading-tight text-white drop-shadow-lg sm:text-5xl">
+                    {drop.name}
+                  </h3>
+
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white transition-all group-hover:gap-3">
+                    Explore Drop
+                    <ArrowRight size={17} />
+                  </span>
                 </div>
+              </div>
 
-                <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition group-hover:gap-3">
-                  Explore Drop
-                  <ArrowRight size={17} />
-                </span>
+              {/* Pickup information panel */}
+              <div className="relative z-20 border-t border-[#E5E0D8] bg-white px-6 py-5 sm:px-10 sm:py-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#317DA2]">
+                      Pickup Schedule
+                    </p>
+
+                    <div className="mt-3 flex flex-col gap-3">
+                      {drop.upcomingDates.map((schedule) => (
+                        <div
+                          key={`${schedule.pickup_date}-${schedule.pickup_start_time}-${schedule.pickup_end_time}`}
+                          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#25313A] sm:text-base"
+                        >
+                          <span className="font-semibold">
+                            {formatPickupDate(schedule.pickup_date)}
+                          </span>
+
+                          <span className="text-[#317DA2]">•</span>
+
+                          <span>
+                            {formatTime(schedule.pickup_start_time)}
+                            {" – "}
+                            {formatTime(schedule.pickup_end_time)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="hidden shrink-0 items-center gap-2 pt-1 text-sm font-semibold text-[#095E8E] sm:flex">
+                    View Details
+                    <ArrowRight size={17} />
+                  </div>
+                </div>
               </div>
             </Link>
           );
