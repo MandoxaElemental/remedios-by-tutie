@@ -218,12 +218,9 @@ export default function DropsTable({ drops }: DropsTableProps) {
 
             <span className="flex items-center gap-1.5">
               <Clock size={14} />
-              {drop.pickup_date
-                ? formatDate(drop.pickup_date)
-                : "Date not set"}{" "}
               {drop.pickup_end_time
                 ? formatTime(drop.pickup_end_time)
-                : "Not set"}{" "}
+                : "Not set"}
             </span>
 
             <span className="flex items-center gap-1.5">

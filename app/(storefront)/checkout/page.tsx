@@ -123,6 +123,7 @@ export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
   // Load signed-in customer information.
   useEffect(() => {
@@ -407,10 +408,91 @@ export default function CheckoutPage() {
       return;
     }
 
-    // Payment and order creation will be connected in the next step.
-    setError(
-      "Your checkout details are ready. Payment processing is being connected next.",
-    );
+    if (!dropId || !drop) {
+      setError("Unable to identify your selected collection.");
+      return;
+    }
+
+    // Ensure every cart item belongs to the same Drop.
+    if (items.some((item) => item.dropId !== dropId)) {
+      setError("Your cart contains items from different collections.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const payload = {
+        dropId,
+
+        customer: {
+          fullName: customer.fullName.trim(),
+          email: customer.email.trim(),
+          phone: customer.phone.trim(),
+        },
+
+        fulfillmentType,
+
+        pickup:
+          fulfillmentType === "pickup"
+            ? {
+                date: pickupDate,
+                time: pickupTime,
+              }
+            : undefined,
+
+        delivery:
+          fulfillmentType === "delivery"
+            ? {
+                addressLine1: customer.addressLine1,
+                addressLine2: customer.addressLine2,
+                city: customer.city,
+                state: customer.state,
+                postalCode: customer.postalCode,
+                instructions: customer.deliveryInstructions,
+              }
+            : undefined,
+
+        items: items.map((item) => ({
+          itemId: item.itemId,
+          quantity: item.quantity,
+
+          selectedOptions: item.selections.map((selection) => ({
+            optionGroupId: selection.optionGroupId,
+            optionId: selection.optionId,
+          })),
+
+          specialInstructions: item.specialInstructions,
+        })),
+      };
+
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error ?? "We couldn't create your order.");
+      }
+
+      setOrderNumber(result.orderNumber);
+      setError(null);
+    } catch (err) {
+      console.error("Checkout submission error:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while creating your order.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   if (items.length === 0) {
@@ -864,11 +946,32 @@ export default function CheckoutPage() {
             <button
               type="button"
               onClick={handleCheckout}
-              disabled={isSubmitting || !drop}
+              disabled={isSubmitting || !drop || !!orderNumber}
               className="mt-6 w-full rounded-full bg-[#095E8E] px-5 py-4 text-sm font-semibold tracking-wide text-white transition hover:bg-[#074D75] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "PLEASE WAIT..." : "CONTINUE TO PAYMENT"}
+              {isSubmitting
+                ? "CREATING YOUR ORDER..."
+                : orderNumber
+                  ? "ORDER CREATED"
+                  : "CONTINUE TO PAYMENT"}
             </button>
+
+            {orderNumber && (
+              <div className="mt-4 rounded-lg border border-[#095E8E]/20 bg-[#095E8E]/5 p-4">
+                <p className="font-semibold text-[#095E8E]">
+                  Your order has been created!
+                </p>
+
+                <p className="mt-1 text-sm text-[#25313A]/75">
+                  Order number: <strong>{orderNumber}</strong>
+                </p>
+
+                <p className="mt-2 text-xs text-[#25313A]/60">
+                  Payment has not yet been completed. We'll connect secure
+                  payment processing next.
+                </p>
+              </div>
+            )}
 
             <p className="mt-4 text-center text-xs leading-5 text-[#25313A]/50">
               Your order will be finalized securely through our payment
