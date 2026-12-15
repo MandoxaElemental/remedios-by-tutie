@@ -14,6 +14,7 @@ type DropPickupDate = {
 type UpcomingDrop = {
   id: string;
   name: string;
+  description: string | null;
   slug: string;
   banner_image_path: string | null;
   pickup_date: string | null;
@@ -58,6 +59,7 @@ async function UpcomingDrops() {
   id,
   name,
   slug,
+  description,
   banner_image_path,
   pickup_date,
   pickup_start_time,
@@ -195,15 +197,27 @@ async function UpcomingDrops() {
                 )}
 
                 {/* Drop title */}
-                <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-32 pt-10 sm:px-10 sm:pb-36">
-                  <h3 className="max-w-2xl text-3xl font-bold leading-tight text-white drop-shadow-lg sm:text-5xl">
-                    {drop.name}
-                  </h3>
+                <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">
+                  <div className="mb-6">
+                    <h2 className="text-3xl font-bold text-white sm:text-4xl">
+                      {drop.name}
+                    </h2>
 
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white transition-all group-hover:gap-3">
-                    Explore Drop
-                    <ArrowRight size={17} />
-                  </span>
+                    {drop.description && (
+                      <div className="mt-4 inline-block max-w-2xl rounded-xl border border-white/20 bg-black/45 px-4 py-3 shadow-lg backdrop-blur-sm">
+                        <p className="text-sm leading-relaxed text-white sm:text-base">
+                          {drop.description}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="mt-5">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#095E8E] transition hover:bg-[#FAF6EE]">
+                        Explore Drop
+                        <ArrowRight size={16} />
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -253,7 +267,7 @@ async function UpcomingDrops() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#FAF6EE] text-[#25313A]">
+    <main className="bg-[#FAF6EE] text-[#25313A]">
       {/* Hero */}
       <section className="bg-[#FAF6EE] px-5 py-12 md:px-8 md:py-16">
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl shadow-lg md:rounded-3xl">
@@ -370,45 +384,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer id="contact" className="bg-[#095E8E] text-white">
-        <div className="mx-auto max-w-7xl px-6 py-14">
-          <div className="flex flex-col justify-between gap-10 md:flex-row">
-            <div>
-              <h2 className="text-3xl font-semibold">Remedios</h2>
-              <p className="mt-1 text-xs uppercase tracking-[0.28em] text-white/65">
-                By Tutie
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 text-sm">
-              <span className="mb-1 font-semibold">Explore</span>
-              <a
-                href="#upcoming-drops"
-                className="text-white/75 hover:text-white"
-              >
-                Upcoming Drops
-              </a>
-              <a href="#contact" className="text-white/75 hover:text-white">
-                Contact
-              </a>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <span className="font-semibold">Stay Connected</span>
-              <p className="max-w-xs text-sm leading-6 text-white/75">
-                Follow along for new collections and announcements.
-              </p>
-              <a
-                href="#contact"
-                aria-label="Instagram"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 transition hover:bg-white/10"
-              ></a>
-            </div>
-          </div>
-        </div>
-      </footer>
     </main>
   );
 }

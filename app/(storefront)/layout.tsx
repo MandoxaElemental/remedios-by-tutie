@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import StorefrontHeader from "./components/StorefrontHeader";
+import StorefrontFooter from "./components/StorefrontFooter";
 import { CartProvider } from "./components/CartProvider";
 
 export default function StorefrontLayout({
@@ -20,6 +21,7 @@ export default function StorefrontLayout({
       >
         {children}
       </Suspense>
+      <StorefrontFooter />
     </CartProvider>
   );
 }
