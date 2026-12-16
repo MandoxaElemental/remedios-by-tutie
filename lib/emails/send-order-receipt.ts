@@ -1,4 +1,3 @@
-
 import "server-only";
 
 import { resend } from "@/lib/resend";
@@ -162,14 +161,15 @@ export async function sendOrderReceipt(order: ReceiptOrder) {
     html: `
       <div style="background: #FAF6EE; padding: 32px 12px; font-family: Arial, Helvetica, sans-serif; color: #25313A;">
         <div style="max-width: 600px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E5E0D8; border-radius: 16px; overflow: hidden;">
-          <div style="background: #095E8E; padding: 28px 24px; text-align: center;">
-            <img
-              src="https://remediosbytutie.com/Remedios_Logo.png"
-              alt="Remedios by Tutie"
-              width="76"
-              height="76"
-              style="display: block; width: 76px; height: 76px; object-fit: contain; margin: 0 auto 12px;"
-            />
+          <div style="background: #FFFFFF; width: 112px; height: 112px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+  <img
+    src="https://www.remediosbytutie.com/Remedios.png"
+    alt="Remedios by Tutie"
+    width="88"
+    height="88"
+    style="display: block; width: 88px; height: 88px; object-fit: contain; margin: auto;"
+  />
+</div>
             <h1 style="margin: 0; color: #FFFFFF; font-size: 24px;">Thank you for your order!</h1>
             <p style="margin: 10px 0 0; color: #FFFFFF; font-size: 14px;">
               Your payment has been received.

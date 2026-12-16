@@ -184,7 +184,8 @@ async function UpcomingDrops() {
 
                 {/* Order deadline */}
                 {drop.order_closes_at && (
-                  <div className="absolute left-5 top-5 z-10 rounded-full bg-white px-4 py-2 text-xs font-bold tracking-wide text-[#25313A] shadow-md sm:left-7 sm:top-7 sm:text-sm">
+                  <div className="absolute left-5 top-5 z-10 rounded-full bg-[#E6582D] px-4 py-2 text-xs font-bold tracking-wide text-white shadow-md sm:left-7 sm:top-7 sm:text-sm">
+                    {" "}
                     Order By{" "}
                     {new Intl.DateTimeFormat("en-US", {
                       month: "short",
@@ -199,13 +200,13 @@ async function UpcomingDrops() {
                 {/* Drop title */}
                 <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">
                   <div className="mb-6">
-                    <h2 className="text-3xl font-bold text-white sm:text-4xl">
+                    <h2 className="text-5xl font-bold text-white sm:text-4xl">
                       {drop.name}
                     </h2>
 
                     {drop.description && (
                       <div className="mt-4 inline-block max-w-2xl rounded-xl border border-white/20 bg-black/45 px-4 py-3 shadow-lg backdrop-blur-sm">
-                        <p className="text-sm leading-relaxed text-white sm:text-base">
+                        <p className="line-clamp-2 text-sm leading-relaxed text-white sm:text-base">
                           {drop.description}
                         </p>
                       </div>

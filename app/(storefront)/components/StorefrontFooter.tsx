@@ -9,13 +9,15 @@ export default function StorefrontFooter() {
           {/* Logo */}
           <div className="flex flex-col items-start gap-4">
             <Link href="/" aria-label="Remedios by Tutie homepage">
-              <Image
-                src="/Remedios.png"
-                alt="Remedios by Tutie"
-                width={200}
-                height={200}
-                className="h-35 w-35 rounded-xl object-contain"
-              />
+              <div className="mx-auto mb-4 flex h-28 w-28 items-center justify-center rounded-full bg-white">
+                <Image
+                  src="/Remedios.png"
+                  alt="Remedios by Tutie"
+                  width={200}
+                  height={200}
+                  className="h-22 w-22 rounded-xl object-contain"
+                />
+              </div>
             </Link>
           </div>
 
@@ -24,17 +26,17 @@ export default function StorefrontFooter() {
             <span className="mb-1 font-semibold">Explore</span>
 
             <Link
-              href="/#upcoming-drops"
-              className="text-white/75 transition hover:text-white"
-            >
-              Upcoming Drops
-            </Link>
-
-            <Link
               href="/"
               className="text-white/75 transition hover:text-white"
             >
               Home
+            </Link>
+
+            <Link
+              href="/#upcoming-drops"
+              className="text-white/75 transition hover:text-white"
+            >
+              Upcoming Drops
             </Link>
 
             <Link
