@@ -3,13 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  UserRound,
-  ChevronDown,
-  LayoutDashboard,
-  LogOut,
-  ShieldCheck,
-} from "lucide-react";
+import { UserRound, LayoutDashboard, LogOut } from "lucide-react";
 import CartPreview from "./CartPreview";
 import { createClient } from "@/lib/supabase/client";
 
@@ -96,15 +90,15 @@ export default function StorefrontHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E5E0D8] bg-[#FAF6EE]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 sm:py-5">
+        {" "}
         <Link href="/" className="flex items-center">
           <img
             src="/Remedios_Logo.png"
             alt="Remedios by Tutie"
-            className="h-10 w-auto"
+            className="h-7 w-auto sm:h-10"
           />
         </Link>
-
         <nav className="flex items-center gap-5">
           {email ? (
             <div ref={accountMenuRef} className="relative">
