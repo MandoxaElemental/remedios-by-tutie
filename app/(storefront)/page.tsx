@@ -14,7 +14,6 @@ type DropPickupDate = {
 type UpcomingDrop = {
   id: string;
   name: string;
-  description: string | null;
   slug: string;
   banner_image_path: string | null;
   pickup_date: string | null;
@@ -59,7 +58,6 @@ async function UpcomingDrops() {
   id,
   name,
   slug,
-  description,
   banner_image_path,
   pickup_date,
   pickup_start_time,
@@ -184,7 +182,7 @@ async function UpcomingDrops() {
 
                 {/* Order deadline */}
                 {drop.order_closes_at && (
-                  <div className="absolute left-5 top-5 z-10 rounded-full bg-[#E6582D] px-4 py-2 text-xs font-bold tracking-wide text-white shadow-md sm:left-7 sm:top-7 sm:text-sm">
+                  <div className="absolute left-4 top-4 z-10 rounded-full bg-[#E6582D] px-3 py-1.5 text-[10px] font-bold tracking-wide text-white shadow-md sm:left-7 sm:top-7 sm:px-4 sm:py-2 sm:text-sm">
                     {" "}
                     Order By{" "}
                     {new Intl.DateTimeFormat("en-US", {
@@ -199,18 +197,10 @@ async function UpcomingDrops() {
 
                 {/* Drop title */}
                 <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10">
-                  <div className="mb-6">
-                    <h2 className="text-5xl font-bold text-white sm:text-4xl">
+                  <div>
+                    <h2 className="text-4xl font-bold text-white sm:text-3xl">
                       {drop.name}
                     </h2>
-
-                    {drop.description && (
-                      <div className="mt-4 inline-block max-w-2xl rounded-xl border border-white/20 bg-black/45 px-4 py-3 shadow-lg backdrop-blur-sm">
-                        <p className="line-clamp-2 text-sm leading-relaxed text-white sm:text-base">
-                          {drop.description}
-                        </p>
-                      </div>
-                    )}
 
                     <div className="mt-5">
                       <span className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#095E8E] transition hover:bg-[#FAF6EE]">
