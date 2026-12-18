@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { LogOut, UserCircle } from "lucide-react";
+import { LogOut, UserCircle, Store } from "lucide-react";
 import { Menu } from "lucide-react";
+import Link from "next/link";
 type TopbarProps = {
   collapsed: boolean;
   onToggleSidebar: () => void;
@@ -76,8 +77,13 @@ export default function Topbar({
       >
         <Menu size={24} />
       </button>
-      <div></div>
-
+      <Link
+        href="/"
+        className="inline-flex w-fit items-center gap-2 rounded-lg border border-(--admin-border) bg-(--admin-surface) px-4 py-2.5 text-sm font-medium text-(--admin-text) transition hover:bg-(--admin-hover)"
+      >
+        <Store size={17} />
+        Return to Storefront
+      </Link>
       <div className="flex items-center gap-4">
         <div className="hidden items-center gap-2 sm:flex">
           <UserCircle size={20} className="text-(--admin-muted)" />

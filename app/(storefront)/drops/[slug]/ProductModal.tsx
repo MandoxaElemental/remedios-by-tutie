@@ -195,7 +195,7 @@ export default function ProductModal({
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {item.imageUrl ? (
-              <div className="aspect-video overflow-hidden bg-(--storefront-bg)">
+              <div className="aspect-4/5 sm:aspect-video overflow-hidden bg-(--storefront-bg)">
                 <img
                   src={item.imageUrl}
                   alt={item.imageAlt}
@@ -203,7 +203,7 @@ export default function ProductModal({
                 />
               </div>
             ) : (
-              <div className="flex aspect-video items-center justify-center bg-(--storefront-bg)">
+              <div className="flex aspect-4/5 sm:aspect-video items-center justify-center bg-(--storefront-bg)">
                 <span className="text-sm text-(--storefront-text)/50">
                   Image coming soon
                 </span>

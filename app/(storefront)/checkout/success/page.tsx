@@ -149,11 +149,14 @@ export default async function CheckoutSuccessPage({
         <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6 shadow-sm sm:p-10">
           {/* Brand and confirmation */}
           <div className="text-center">
-            <p className="text-2xl font-bold tracking-wide text-[#095E8E]">
-              REMEDIOS
-            </p>
-            <p className="text-xs tracking-[0.25em] text-[#317DA2]">BY TUTIE</p>
-
+            {/* Logo with white circular background */}
+            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white p-3 shadow-sm">
+              <img
+                src="https://remediosbytutie.com/Remedios.png"
+                alt="Remedios by Tutie"
+                className="h-full w-full object-contain"
+              />
+            </div>
             <div className="mx-auto mt-8 flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
               <CheckCircle2 className="h-9 w-9 text-green-600" />
             </div>
@@ -162,9 +165,15 @@ export default async function CheckoutSuccessPage({
               Thank you for your order!
             </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm leading-6 text-gray-500">
               Your payment has been received. We're looking forward to preparing
               your order.
+            </p>
+
+            <p className="mt-3 rounded-lg bg-[#FAF6EE] px-4 py-3 text-sm leading-6 text-[#095E8E]">
+              Your email receipt should arrive at{" "}
+              <strong>{order.customer_email}</strong>. If you don't see it in
+              your main inbox, please check your Junk or Spam folder.
             </p>
           </div>
 

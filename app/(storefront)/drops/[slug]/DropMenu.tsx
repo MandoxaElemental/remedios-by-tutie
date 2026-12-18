@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import ProductModal from "./ProductModal";
 import { useCart } from "../../components/CartProvider";
 
@@ -65,6 +65,7 @@ export default function DropMenu({
 }: DropMenuProps) {
   const { addItem } = useCart();
   const [activeCategory, setActiveCategory] = useState("overview");
+  const categoryNavRef = useRef<HTMLElement>(null);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const groupedItems = categories
     .map((category) => ({
@@ -103,8 +104,29 @@ export default function DropMenu({
         </div>
       </div>
       {/* Category navigation */}
-      <div className="relative z-20 shrink-0 border-b border-(--storefront-border) bg-white px-5 sm:px-6">
-        <nav className="flex gap-6 overflow-x-auto py-4">
+
+      {/* Category navigation */}
+      <div className="relative z-20 flex shrink-0 items-center gap-2 border-b border-(--storefront-border) bg-white px-3 sm:px-4">
+        {/* Left arrow */}
+        <button
+          type="button"
+          aria-label="Scroll categories left"
+          onClick={() =>
+            categoryNavRef.current?.scrollBy({
+              left: -200,
+              behavior: "smooth",
+            })
+          }
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg text-(--brand-primary) transition-colors hover:bg-(--storefront-bg)"
+        >
+          ←
+        </button>
+
+        {/* Category tags */}
+        <nav
+          ref={categoryNavRef}
+          className="flex min-w-0 flex-1 gap-6 overflow-x-auto py-4 scrollbar-none [&::-webkit-scrollbar]:hidden"
+        >
           <button
             type="button"
             onClick={() => setActiveCategory("overview")}
@@ -132,7 +154,23 @@ export default function DropMenu({
             </button>
           ))}
         </nav>
+
+        {/* Right arrow */}
+        <button
+          type="button"
+          aria-label="Scroll categories right"
+          onClick={() =>
+            categoryNavRef.current?.scrollBy({
+              left: 200,
+              behavior: "smooth",
+            })
+          }
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg text-(--brand-primary) transition-colors hover:bg-(--storefront-bg)"
+        >
+          →
+        </button>
       </div>
+
       {/* Overview: all products grouped by category */}
       {activeCategory === "overview" ? (
         <div className="min-h-0 flex-1 space-y-10 overflow-y-auto overscroll-contain px-5 py-7 sm:px-6">
@@ -264,7 +302,7 @@ function ProductCard({
         )}
 
         <p className="mt-2 text-xs font-semibold text-(--brand-primary)">
-          Customize & Add to Cart →
+          Add to Cart →
         </p>
       </div>
     </button>
