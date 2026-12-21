@@ -664,109 +664,120 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create Stripe Checkout line items from server-calculated prices.
-    const stripeLineItems: Stripe.Checkout.SessionCreateParams.LineItem[] =
-      orderItems.map((item) => {
-        const optionsTotal = item.options.reduce(
-          (sum, option) => sum + option.price_adjustment,
-          0,
-        );
-
-        const optionDescriptions = item.options
-          .map((option) => `${option.group_name}: ${option.option_name}`)
-          .join(", ");
-
-        return {
-          price_data: {
-            currency: "usd",
-            product_data: {
-              name: `${item.item_name} × ${item.quantity}`,
-              ...(optionDescriptions
-                ? { description: optionDescriptions }
-                : {}),
-            },
-            // Use the already-rounded server-calculated line subtotal.
-            unit_amount: Math.round(item.line_subtotal * 100),
-          },
-          quantity: 1,
-        };
-      });
-
-    // Add delivery as a separate payment line.
-    if (deliveryFee > 0) {
-      stripeLineItems.push({
-        price_data: {
-          currency: "usd",
-          product_data: {
-            name: "Delivery fee",
-          },
-          unit_amount: Math.round(deliveryFee * 100),
-        },
-        quantity: 1,
-      });
-    }
-
-    // Tax is calculated by our existing server-side pricing logic.
-    // Add it as a separate line so the Stripe total matches the order.
-    if (taxTotal > 0) {
-      stripeLineItems.push({
-        price_data: {
-          currency: "usd",
-          product_data: {
-            name: "Sales tax",
-          },
-          unit_amount: Math.round(taxTotal * 100),
-        },
-        quantity: 1,
-      });
-    }
+    // Create a Square-hosted checkout link.
+    const squareToken = process.env.SQUARE_ACCESS_TOKEN;
+    const squareLocationId = process.env.SQUARE_LOCATION_ID;
+    const squareEnvironment = process.env.SQUARE_ENVIRONMENT;
 
     const appUrl = process.env.APP_URL?.replace(/\/$/, "");
 
-    if (!appUrl) {
-      console.error("Missing APP_URL environment variable.");
+    if (
+      !squareToken ||
+      !squareLocationId ||
+      !["sandbox", "production"].includes(squareEnvironment ?? "") ||
+      !appUrl
+    ) {
+      console.error("Missing or invalid Square environment variables.");
       return jsonError("Checkout is temporarily unavailable.", 500);
     }
 
-    // Create the hosted Stripe Checkout Session.
-    const checkoutSession = await stripe.checkout.sessions.create({
-      mode: "payment",
-      line_items: stripeLineItems,
-      customer_email: email,
-      client_reference_id: createdOrder.order_id,
-      metadata: {
-        orderId: createdOrder.order_id,
-        orderNumber: createdOrder.order_number,
-      },
-      payment_intent_data: {
-        metadata: {
-          orderId: createdOrder.order_id,
-          orderNumber: createdOrder.order_number,
+    const squareBaseUrl =
+      squareEnvironment === "sandbox"
+        ? "https://connect.squareupsandbox.com"
+        : "https://connect.squareup.com";
+
+    // Square expects payment amounts in cents.
+    const amountInCents = Math.round(total * 100);
+
+    if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
+      return jsonError("Invalid payment amount.", 400);
+    }
+
+    const squareResponse = await fetch(
+      `${squareBaseUrl}/v2/online-checkout/payment-links`,
+      {
+        method: "POST",
+        headers: {
+          "Square-Version": "2026-12-16",
+          Authorization: `Bearer ${squareToken}`,
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({
+          idempotency_key: crypto.randomUUID(),
+
+          description: `Remedios by Tutie order ${createdOrder.order_number}`,
+
+          // Square receives one payment line.
+          // Full itemization remains in our Supabase order.
+          order: {
+            location_id: squareLocationId,
+            reference_id: createdOrder.order_id,
+            line_items: [
+              {
+                name: `Remedios by Tutie order ${createdOrder.order_number}`,
+                quantity: "1",
+                base_price_money: {
+                  amount: amountInCents,
+                  currency: "USD",
+                },
+              },
+            ],
+          },
+
+          pre_populated_data: {
+            buyer_email: email,
+            buyer_phone_number: phone,
+          },
+
+          checkout_options: {
+            redirect_url: `${appUrl}/checkout/success?order_id=${createdOrder.order_id}`,
+            ask_for_shipping_address: false,
+            merchant_support_email: "orders@remediosbytutie.com",
+          },
+
+          payment_note: `Website order ${createdOrder.order_number}`,
+        }),
       },
-      success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/checkout/cancel`,
-    });
+    );
 
-    // Save the Stripe session ID to the order.
-    const { error: paymentUpdateError } = await supabase
-      .from("orders")
-      .update({
-        payment_method: "stripe",
-        payment_reference: checkoutSession.id,
-      })
-      .eq("id", createdOrder.order_id);
+    const squareResult = await squareResponse.json();
 
-    if (paymentUpdateError) {
-      console.error("Failed to save Stripe session:", paymentUpdateError);
+    if (!squareResponse.ok) {
+      console.error("Square checkout creation error:", squareResult);
+
       return jsonError(
-        "We couldn't finish setting up your payment. Please contact us before trying again.",
+        "We couldn't set up your payment. Please try again.",
         500,
       );
     }
 
-    if (!checkoutSession.url) {
-      return jsonError("Unable to generate the payment page.", 500);
+    const paymentLink = squareResult.payment_link;
+
+    if (!paymentLink?.url || !paymentLink?.order_id) {
+      console.error("Invalid Square payment link response:", squareResult);
+
+      return jsonError("We couldn't generate the payment page.", 500);
+    }
+
+    // Save the Square order ID for webhook payment matching.
+    const { error: paymentUpdateError } = await supabase
+      .from("orders")
+      .update({
+        payment_method: "square",
+        payment_reference: paymentLink.order_id,
+      })
+      .eq("id", createdOrder.order_id);
+
+    if (paymentUpdateError) {
+      console.error(
+        "Failed to save Square payment reference:",
+        paymentUpdateError,
+      );
+
+      return jsonError(
+        "We couldn't finish setting up your payment. Please contact us before trying again.",
+        500,
+      );
     }
 
     return NextResponse.json({
@@ -775,7 +786,7 @@ export async function POST(request: Request) {
       orderNumber: createdOrder.order_number,
       total,
       paymentStatus: "pending",
-      checkoutUrl: checkoutSession.url,
+      checkoutUrl: paymentLink.url,
     });
   } catch (error) {
     console.error("Checkout API error:", error);
