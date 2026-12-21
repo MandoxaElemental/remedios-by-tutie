@@ -12,14 +12,13 @@ const SQUARE_WEBHOOK_URL = "https://www.remediosbytutie.com/api/square/webhook";
 type SquarePayment = {
   id: string;
   status: string;
-  order_id?: string;
+  reference_id?: string;
   location_id?: string;
   amount_money?: {
     amount: number;
     currency: string;
   };
 };
-
 type SquareWebhookEvent = {
   type: string;
   event_id: string;
@@ -123,11 +122,11 @@ export async function POST(request: Request) {
     });
   }
 
-  if (!payment.order_id) {
-    console.error("Completed Square payment has no order ID:", payment.id);
+  if (!payment.reference_id) {
+    console.error("Completed Square payment has no reference ID:", payment.id);
 
     return NextResponse.json(
-      { error: "Missing Square order ID." },
+      { error: "Missing Supabase order reference." },
       { status: 400 },
     );
   }
@@ -185,8 +184,8 @@ export async function POST(request: Request) {
         )
       `,
       )
+      .eq("id", payment.reference_id)
       .eq("payment_method", "square")
-      .eq("payment_reference", payment.order_id)
       .maybeSingle();
 
     if (orderError) {
@@ -197,7 +196,7 @@ export async function POST(request: Request) {
       console.error(
         "No matching Supabase order found for Square payment:",
         payment.id,
-        payment.order_id,
+        payment.reference_id,
       );
 
       return NextResponse.json(
@@ -229,11 +228,12 @@ export async function POST(request: Request) {
     // Update payment status without changing the bakery's order status.
     const { error: paymentError } = await supabase
       .from("orders")
-      .update({ payment_status: "paid" })
+      .update({
+        payment_status: "paid",
+        payment_reference: payment.id,
+      })
       .eq("id", orderData.id)
-      .eq("payment_method", "square")
-      .eq("payment_reference", payment.order_id);
-
+      .eq("payment_method", "square");
     if (paymentError) {
       throw paymentError;
     }

@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type Stripe from "stripe";
 
 type CheckoutItemInput = {
   itemId: string;
@@ -664,118 +662,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // Create a Square-hosted checkout link.
-    const squareToken = process.env.SQUARE_ACCESS_TOKEN;
-    const squareLocationId = process.env.SQUARE_LOCATION_ID;
-    const squareEnvironment = process.env.SQUARE_ENVIRONMENT;
-
-    const appUrl = process.env.APP_URL?.replace(/\/$/, "");
-
-    if (
-      !squareToken ||
-      !squareLocationId ||
-      !["sandbox", "production"].includes(squareEnvironment ?? "") ||
-      !appUrl
-    ) {
-      console.error("Missing or invalid Square environment variables.");
-      return jsonError("Checkout is temporarily unavailable.", 500);
-    }
-
-    const squareBaseUrl =
-      squareEnvironment === "sandbox"
-        ? "https://connect.squareupsandbox.com"
-        : "https://connect.squareup.com";
-
-    // Square expects payment amounts in cents.
-    const amountInCents = Math.round(total * 100);
-
-    if (!Number.isSafeInteger(amountInCents) || amountInCents <= 0) {
-      return jsonError("Invalid payment amount.", 400);
-    }
-
-    const squareResponse = await fetch(
-      `${squareBaseUrl}/v2/online-checkout/payment-links`,
-      {
-        method: "POST",
-        headers: {
-          "Square-Version": "2026-12-16",
-          Authorization: `Bearer ${squareToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          idempotency_key: crypto.randomUUID(),
-
-          description: `Remedios by Tutie order ${createdOrder.order_number}`,
-
-          // Square receives one payment line.
-          // Full itemization remains in our Supabase order.
-          order: {
-            location_id: squareLocationId,
-            reference_id: createdOrder.order_id,
-            line_items: [
-              {
-                name: `Remedios by Tutie order ${createdOrder.order_number}`,
-                quantity: "1",
-                base_price_money: {
-                  amount: amountInCents,
-                  currency: "USD",
-                },
-              },
-            ],
-          },
-
-          pre_populated_data: {
-            buyer_email: email,
-            buyer_phone_number: phone,
-          },
-
-          checkout_options: {
-            redirect_url: `${appUrl}/checkout/success?order_id=${createdOrder.order_id}`,
-            ask_for_shipping_address: false,
-            merchant_support_email: "orders@remediosbytutie.com",
-          },
-
-          payment_note: `Website order ${createdOrder.order_number}`,
-        }),
-      },
-    );
-
-    const squareResult = await squareResponse.json();
-
-    if (!squareResponse.ok) {
-      console.error("Square checkout creation error:", squareResult);
-
-      return jsonError(
-        "We couldn't set up your payment. Please try again.",
-        500,
-      );
-    }
-
-    const paymentLink = squareResult.payment_link;
-
-    if (!paymentLink?.url || !paymentLink?.order_id) {
-      console.error("Invalid Square payment link response:", squareResult);
-
-      return jsonError("We couldn't generate the payment page.", 500);
-    }
-
-    // Save the Square order ID for webhook payment matching.
+    // Mark the newly created order for Square payment.
+    // The embedded payment form will charge this order separately.
     const { error: paymentUpdateError } = await supabase
       .from("orders")
       .update({
         payment_method: "square",
-        payment_reference: paymentLink.order_id,
+        payment_reference: null,
       })
       .eq("id", createdOrder.order_id);
 
     if (paymentUpdateError) {
       console.error(
-        "Failed to save Square payment reference:",
+        "Failed to prepare order for Square payment:",
         paymentUpdateError,
       );
 
       return jsonError(
-        "We couldn't finish setting up your payment. Please contact us before trying again.",
+        "We couldn't prepare your payment. Please try again.",
         500,
       );
     }
@@ -786,7 +690,6 @@ export async function POST(request: Request) {
       orderNumber: createdOrder.order_number,
       total,
       paymentStatus: "pending",
-      checkoutUrl: paymentLink.url,
     });
   } catch (error) {
     console.error("Checkout API error:", error);

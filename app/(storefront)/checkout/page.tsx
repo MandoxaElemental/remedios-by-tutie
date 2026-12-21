@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useCart } from "../components/CartProvider";
+import SquareCardForm from "./SquareCardForm";
 import { ArrowLeft, Loader2, MapPin, ShoppingBag, Truck } from "lucide-react";
 
 type DropDetails = {
@@ -123,8 +124,9 @@ export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [orderId, setOrderId] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
-
+  const [orderTotal, setOrderTotal] = useState<number | null>(null);
   // Load signed-in customer information.
   useEffect(() => {
     let cancelled = false;
@@ -480,11 +482,15 @@ export default function CheckoutPage() {
         throw new Error(result.error ?? "We couldn't create your order.");
       }
 
-      if (!result.checkoutUrl) {
-        throw new Error("Unable to open the payment page.");
+      if (!result.orderId || !result.orderNumber || result.total == null) {
+        throw new Error(
+          "The order was created, but payment details were not returned.",
+        );
       }
 
-      window.location.assign(result.checkoutUrl);
+      setOrderId(result.orderId);
+      setOrderNumber(result.orderNumber);
+      setOrderTotal(Number(result.total));
     } catch (error) {
       console.error("Checkout submission error:", error);
 
@@ -946,18 +952,45 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCheckout}
-              disabled={isSubmitting || !drop || !!orderNumber}
-              className="mt-6 w-full rounded-full bg-[#095E8E] px-5 py-4 text-sm font-semibold tracking-wide text-white transition hover:bg-[#074D75] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSubmitting
-                ? "CREATING YOUR ORDER..."
-                : orderNumber
-                  ? "ORDER CREATED"
+            {!orderId && (
+              <button
+                type="button"
+                onClick={handleCheckout}
+                disabled={isSubmitting || !drop}
+                className="mt-6 w-full rounded-full bg-[#095E8E] px-5 py-4 text-sm font-semibold tracking-wide text-white transition hover:bg-[#074D75] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSubmitting
+                  ? "CREATING YOUR ORDER..."
                   : "CONTINUE TO PAYMENT"}
-            </button>
+              </button>
+            )}
+
+            {orderId && orderNumber && orderTotal !== null && (
+              <div className="mt-6 rounded-xl border border-[#E5E0D8] bg-[#FAF6EE] p-5">
+                <div className="mb-4">
+                  <p className="text-sm font-semibold text-[#095E8E]">
+                    Order {orderNumber} created
+                  </p>
+                  <p className="mt-1 text-xs text-[#25313A]/60">
+                    Complete your payment securely below.
+                  </p>
+                  <p className="mt-3 text-lg font-bold text-[#095E8E]">
+                    {formatPrice(orderTotal)}
+                  </p>
+                </div>
+
+                <SquareCardForm
+                  orderId={orderId}
+                  orderNumber={orderNumber}
+                  total={orderTotal}
+                  customer={{
+                    fullName: customer.fullName,
+                    email: customer.email,
+                    phone: customer.phone,
+                  }}
+                />
+              </div>
+            )}
 
             {orderNumber && (
               <div className="mt-4 rounded-lg border border-[#095E8E]/20 bg-[#095E8E]/5 p-4">
